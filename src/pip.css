@@ -1,0 +1,70 @@
+.pip {
+  width: 34px;
+  height: 32px;
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 2px 4px #170d35a0);
+}
+.pip::before, .pip::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 11px;
+  width: 12px;
+  height: 15px;
+  border-radius: 85% 18% 80% 29%;
+  background: linear-gradient(145deg, #d7ffd1, #8acf91 70%, #50856d);
+}
+.pip::before { left: 0; transform: rotate(-27deg); }
+.pip::after { right: 0; transform: scaleX(-1) rotate(-27deg); }
+.pip i {
+  position: absolute;
+  inset: 3px 6px 2px;
+  border: 1px solid #dac2ff;
+  border-radius: 65% 65% 49% 49%;
+  transform: rotate(-5deg);
+  background: radial-gradient(ellipse at 35% 15%, #f2d7ff 6%, #cda6f8 33%, #a37ae5 62%, #7549bb 95%);
+  box-shadow: inset 0 -2px 3px #6d41a780;
+}
+.pip i::before {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 9px;
+  border-radius: 80% 80% 55% 55%;
+  background: #dafeaa;
+  left: 10px;
+  top: -5px;
+  transform: rotate(23deg);
+}
+.pip i::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 4px;
+  background: #38234f;
+  top: 11px;
+  left: 5px;
+  box-shadow: 8px 0 #38234f;
+  border-radius: 70%;
+}
+.pip b {
+  position: absolute;
+  width: 4px;
+  height: 2px;
+  top: 20px;
+  left: 15px;
+  border-bottom: 1px solid #4d2e65;
+  border-radius: 0 0 60% 60%;
+}
+.pip.is-flying::before, .pip.is-flying::after { animation: pip-wing .18s ease-in-out infinite alternate; }
+.pip.is-flying::after { animation-direction: alternate-reverse; }
+.pip[data-activity=listening] { filter: drop-shadow(0 0 5px #f2a7e9); }
+.pip[data-activity=listening] b { border: 1px solid #593666; height: 4px; border-radius: 50%; }
+.pip[data-activity=thinking] i { animation: pip-think 1.25s ease-in-out infinite alternate; }
+@keyframes pip-wing { to { scale: 1 .52; } }
+@keyframes pip-think { to { transform: translateY(-2px) rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pip.is-flying::before, .pip.is-flying::after, .pip[data-activity=thinking] i { animation: none; }
+}

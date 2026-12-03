@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>Open Pointer controls</title>
+  <link rel="stylesheet" href="dock.css">
+  <link rel="stylesheet" href="pip.css">
+  <script defer src="dock.js"></script>
+</head>
+<body>
+  <nav aria-label="Open Pointer desktop controls">
+    <span class="grip" title="Drag Pip to move" aria-hidden="true"><span class="pip"><i></i><b></b></span><span class="grip-fallback" hidden></span></span>
+    <button type="button" data-action="ask" title="Open assistant (Ctrl+Alt+P)">Ask</button>
+    <button type="button" data-action="capture" title="Capture a display and preview it">Screen</button>
+    <button type="button" data-action="dictate" title="Start or finish dictation (Ctrl+Alt+D)">Dictate</button>
+    <button type="button" data-action="tasks">Tasks <span id="task-count" hidden></span></button>
+    <button type="button" data-action="point" title="Replay last marker" aria-label="Replay last marker" disabled><span aria-hidden="true">◎</span></button>
+    <button type="button" data-action="next" title="Next guidance step" aria-label="Next guidance step" disabled><span aria-hidden="true">→</span></button>
+  </nav>
+</body>
+</html>

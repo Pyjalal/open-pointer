@@ -1,0 +1,19 @@
+{
+  "name": "open-pointer",
+  "productName": "Open Pointer",
+  "version": "0.2.0",
+  "description": "An open-source Windows assistant for questions about your screen",
+  "license": "MIT",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "check": "node --check src/main.cjs && node --check src/preload.cjs && node --check src/dock-preload.cjs && node --check src/marker-preload.cjs && node --check src/tour-preload.cjs && node --check src/provider.cjs && node --check src/tracking.cjs && node --check src/github.cjs && node --check src/renderer.js && node --check src/tasks.js && node --check src/dock.js && node --check src/marker.js && node --check src/tour.js",
+    "package": "electron-packager . Open-Pointer --platform=win32 --arch=x64 --out=dist --overwrite --ignore=^/dist"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.1",
+    "playwright": "1.65.2"
+  }
+}

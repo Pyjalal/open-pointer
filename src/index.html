@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Open Pointer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="renderer.js"></script>
+  <script defer src="tasks.js"></script>
+</head>
+<body>
+  <aside class="rail" aria-label="Workspace">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i></span><strong>Open Pointer</strong></div>
+    <button class="new-chat" id="new-chat" type="button"><span aria-hidden="true">＋</span> New conversation</button>
+    <div class="rail-context">
+      <span class="section-label">SCREEN CONTEXT</span>
+      <strong id="context-name">Screen off</strong>
+      <p id="context-help">Attach a screenshot when your question needs it.</p>
+      <label class="display-label" for="display">Capture display</label>
+      <select id="display" aria-label="Capture display"></select>
+    </div>
+    <div class="rail-bottom">
+      <button type="button" id="float-button"><span aria-hidden="true">▱</span> Float controls</button>
+      <button type="button" id="tasks-button"><span aria-hidden="true">◇</span> Tasks <span id="tasks-count" hidden></span></button>
+      <button type="button" id="settings-button"><span aria-hidden="true">⚙</span> Settings</button>
+      <div class="hotkey" id="hotkey"><span>Open panel</span><kbd>Ctrl Alt P</kbd></div>
+      <div class="hotkey" id="voice-hotkey"><span>Start / finish dictation</span><kbd>Ctrl Alt D</kbd></div>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <strong>Assistant</strong>
+      <div class="provider"><span class="status-dot"></span><span id="provider-name">Local model</span></div>
+    </header>
+    <div class="viewport" id="viewport">
+      <div class="thread">
+        <section class="welcome" id="welcome">
+          <div class="art" aria-hidden="true"><div class="orbit outer"></div><div class="orbit inner"></div><div class="orb"></div><div class="pointer-shape"></div><span class="spark one">✦</span><span class="spark two">✦</span><span class="spark three">·</span></div>
+          <h1>What’s on your screen?</h1>
+          <p>Ask a question, or attach your screen for help with what you’re looking at.</p>
+          <div class="suggestions">
+            <button type="button" data-prompt="Walk me through what I’m looking at.">Walk me through this <span aria-hidden="true">↗</span></button>
+            <button type="button" data-prompt="Help me understand the error on this screen and what to do next.">Explain an error <span aria-hidden="true">↗</span></button>
+            <button type="button" id="example">Try an example <span aria-hidden="true">↗</span></button>
+          <button type="button" id="desktop-tour">Meet Pip <span aria-hidden="true">↗</span></button>
+          </div>
+        </section>
+        <section id="messages" role="log" aria-label="Conversation" aria-live="polite"></section>
+      </div>
+    </div>
+    <div class="dock">
+      <div id="feedback" class="feedback" role="status" hidden></div>
+      <form class="composer" id="composer">
+        <div class="attachment" id="attachment" hidden>
+          <button type="button" id="preview" aria-label="Preview screenshot"><img id="thumbnail" alt=""><span>Screenshot attached <small id="display-name"></small></span></button>
+          <button type="button" class="icon-button" id="remove" aria-label="Remove screenshot">×</button>
+        </div>
+        <textarea id="question" aria-label="Question" placeholder="Ask anything about your screen…" maxlength="6000" rows="2"></textarea>
+        <div class="composer-actions">
+          <div class="tools">
+            <button type="button" id="capture"><span class="screen-icon" aria-hidden="true"></span> Attach screen</button>
+            <button type="button" id="record" aria-pressed="false"><span class="mic-icon" aria-hidden="true"></span> <span id="record-label">Dictate</span></button>
+            <button type="button" id="discard-recording" hidden>Discard</button>
+          </div>
+          <button type="submit" class="send" id="send" aria-label="Send question">↑</button>
+          <button type="button" id="stop" class="stop" hidden>Stop</button>
+        </div>
+      </form>
+      <p class="dock-note" id="dock-note">Your screenshot is shared with the selected model when you send.</p>
+    </div>
+  </main>
+  <dialog id="settings">
+    <form id="settings-form" class="dialog-form">
+      <header><h2>Settings</h2><button type="button" class="icon-button" id="close-settings" aria-label="Close settings">×</button></header>
+      <fieldset>
+        <legend>Desktop</legend>
+        <label class="check"><input name="floatingControls" type="checkbox"> Show floating controls when the panel is in the background</label>
+        <label class="check"><input name="autoPoint" type="checkbox"> Automatically show suggested locations on screen</label>
+        <label class="check"><input name="trackDrawing" type="checkbox"> Keep drawings aligned as the screen moves</label>
+        <label class="check"><input name="showCompanion" type="checkbox"> Show Pip, the desktop companion</label>
+        <p>Showing a location moves the panel out of the way. Tracking frames stay on your computer.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Chat and vision</legend>
+        <label>API base URL <input name="chatUrl" type="url" required placeholder="http://127.0.0.1:11434/v1"></label>
+        <label>Model <input name="chatModel" required maxlength="150"></label>
+        <label>API key <input name="chatKey" type="password" autocomplete="off" maxlength="4000"></label>
+        <label class="check" id="chat-clear" hidden><input name="chatClear" type="checkbox"> Remove saved chat key</label>
+        <p>Use a vision-capable model for screenshots. A local Ollama model can run without a key.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Voice</legend>
+        <label>Transcription API base URL <input name="voiceUrl" type="url" placeholder="Optional"></label>
+        <label>Transcription model <input name="voiceModel" maxlength="150"></label>
+        <label>Transcription API key <input name="voiceKey" type="password" autocomplete="off" maxlength="4000"></label>
+        <label class="check" id="voice-clear" hidden><input name="voiceClear" type="checkbox"> Remove saved transcription key</label>
+        <label class="check"><input name="readAloud" type="checkbox"> Read new answers aloud</label>
+        <p>Dictation sends audio to the configured transcription service and puts the result in your draft.</p>
+      </fieldset>
+      <fieldset>
+        <legend>GitHub</legend>
+        <label>Repository <input name="githubRepo" placeholder="owner/repository" maxlength="140"></label>
+        <label>GitHub token <input name="githubKey" type="password" autocomplete="off" maxlength="4000"></label>
+        <label class="check" id="github-clear" hidden><input name="githubClear" type="checkbox"> Remove saved GitHub token</label>
+        <label class="check"><input name="proactiveGithub" type="checkbox"> Check for assigned issues every 15 minutes</label>
+      </fieldset>
+      <div class="dialog-footer"><p id="settings-error" role="alert"></p><button class="primary" id="save" type="submit">Save settings</button></div>
+    </form>
+  </dialog>
+  <dialog id="screen-preview" aria-labelledby="preview-title">
+    <header><h2 id="preview-title">Screenshot preview</h2><form method="dialog"><button class="icon-button" aria-label="Close screenshot preview">×</button></form></header>
+    <img id="preview-image" alt="Screenshot about to be attached to your next question">
+  </dialog>
+  <dialog id="tasks" aria-labelledby="tasks-title">
+    <header><div><h2 id="tasks-title">Tasks</h2><p id="tasks-repo"></p></div><button type="button" class="icon-button" id="close-tasks" aria-label="Close tasks">×</button></header>
+    <p id="task-status" role="status"></p>
+    <section id="task-list-view">
+      <div class="task-tools">
+        <button type="button" id="tasks-settings" hidden>Connect GitHub</button>
+        <button type="button" id="refresh-tasks">Refresh issues</button>
+        <button type="button" id="new-issue">New issue</button>
+        <button type="button" id="issue-comment">Comment on an issue</button>
+      </div>
+      <div id="suggestions-list"></div>
+    </section>
+    <form id="github-action" class="github-action" hidden>
+      <h3 id="action-title"></h3>
+      <label id="issue-name-label">Issue title<input name="title" maxlength="200"></label>
+      <label id="issue-number-label">Issue number<input name="number" type="number" min="1" step="1"></label>
+      <label id="issue-message-label">Message<textarea name="body" rows="5" maxlength="10000"></textarea></label>
+      <div class="task-tools"><button type="button" id="cancel-draft">Back to tasks</button><button type="submit" class="primary">Review on-screen</button></div>
+    </form>
+    <section id="github-review" hidden>
+      <h3 id="review-target"></h3>
+      <p id="review-title"></p>
+      <pre id="review-body"></pre>
+      <div class="task-tools"><button type="button" id="edit-draft">Edit draft</button><button type="button" class="primary" id="send-github">Approve and send to GitHub</button></div>
+    </section>
+  </dialog>
+</body>
+</html>

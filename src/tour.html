@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>Pip’s desktop tour</title>
+  <link rel="stylesheet" href="pip.css">
+  <link rel="stylesheet" href="tour.css">
+  <script defer src="tour.js"></script>
+</head>
+<body>
+  <header><span class="pip" aria-hidden="true"><i></i><b></b></span><div><h1>Meet Pip</h1><p>Try a real desktop walkthrough. No model or screenshot needed.</p></div></header>
+  <main>
+    <div class="board"><h2>Launch checklist</h2><p id="tour-status" role="status">Follow Pip to open and pin the checklist.</p></div>
+    <div class="actions">
+      <button type="button" id="open-checklist">Open checklist</button>
+      <button type="button" id="pin-checklist" disabled>Pin checklist</button>
+    </div>
+  </main>
+  <footer><button type="button" id="show-hint">Show hint again</button><button type="button" id="restart-tour" hidden>Run tour again</button></footer>
+</body>
+</html>
