@@ -132,7 +132,7 @@ The Windows fullscreen probe uses the active window and monitor geometry. The to
 
 All 19 automated tests passed against the final packaged Windows build. Both real-paper replays produced a desktop card and a drawing with the main panel hidden. [Transformer replay](test-results/inline/attention-final-output.ndjson) · [Distillation replay](test-results/inline/distillation-final-output.ndjson)
 
-[Desktop audit](test-results/inline/desktop-audit.md) · [Reference implementation comparison](REA-FINDINGS.md) · [Attention paper](https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html) · [Distillation paper](https://arxiv.org/abs/1503.02531)
+[Desktop audit](test-results/inline/desktop-audit.md) · [Attention paper](https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html) · [Distillation paper](https://arxiv.org/abs/1503.02531)
 
 ## Local response latency and formatting
 
