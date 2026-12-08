@@ -104,7 +104,7 @@ The test setup used the [Qwen3-VL 2B Instruct GGUF](https://huggingface.co/Qwen/
     llama-server.exe --host 127.0.0.1 --port 17851 --alias qwen3-vl-2b --model Qwen3VL-2B-Instruct-Q4_K_M.gguf --mmproj mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf --ctx-size 6144 --parallel 1 --device none --gpu-layers 0 --no-mmproj-offload --image-min-tokens 1024
     whisper-server.exe --host 127.0.0.1 --port 17852 --model ggml-base.en.bin --no-gpu --convert --inference-path /v1/audio/transcriptions
 
-For the REA observations behind this project, see [Installed HeyClicky analysis](REA-FINDINGS.md). Platform references include [Electron screen capture](https://www.electronjs.org/docs/latest/api/desktop-capturer), [Electron keyboard shortcuts](https://www.electronjs.org/docs/latest/api/global-shortcut), [Electron encrypted storage](https://www.electronjs.org/docs/latest/api/safe-storage), [Ollama’s OpenAI-compatible endpoints](https://docs.ollama.com/api/openai-compatibility), and [MediaRecorder](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder).
+Platform references include [Electron screen capture](https://www.electronjs.org/docs/latest/api/desktop-capturer), [Electron keyboard shortcuts](https://www.electronjs.org/docs/latest/api/global-shortcut), [Electron encrypted storage](https://www.electronjs.org/docs/latest/api/safe-storage), [Ollama’s OpenAI-compatible endpoints](https://docs.ollama.com/api/openai-compatibility), and [MediaRecorder](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder).
 
 Pip’s desktop flight and pointing interaction was inspired by [Roamies](https://github.com/KenKaiii/Roamies). Pipdesk uses its own implementation and original companion artwork under its MIT license.
 ## Use your CLI sign-in
