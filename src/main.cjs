@@ -18,7 +18,7 @@ const { cameraExplanation, matchCameraArticle } = require('./visual-guides.js');
 const { desktopCards } = require('./desktop-card.cjs');
 const { graphics, registerGraphicScheme } = require('./graphic.cjs');
 const dockPlacement = require('./dock-placement.cjs');
-const { cropRegion, fingerprint, readLines, viewText, screenTitle, excerptBox, quoteLocation, relatedPassage, citationPassages } = require('./screen-reader.cjs');
+const { screenSource, cropRegion, fingerprint, readLines, viewText, screenTitle, excerptBox, quoteLocation, relatedPassage, citationPassages } = require('./screen-reader.cjs');
 const { applyMemoryUpdate, clampMemory, loadMemory, memoryLimits, saveMemory } = require('./memory.cjs');
 
 const shortcut = 'CommandOrControl+Alt+P';
@@ -30,7 +30,9 @@ const explainShortcut = 'CommandOrControl+Shift+F9';
 const automationProfile = app.commandLine.getSwitchValue('open-pointer-test-profile');
 const automation = automationProfile && app.commandLine.hasSwitch('open-pointer-test-pipe')
   ? createAutomation(automationProfile) : null;
-if (!automation) app.setPath('userData', path.join(app.getPath('appData'), 'Open Pointer'));
+if (!automation && !app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'Open Pointer'));
+}
 registerGraphicScheme();
 const primaryInstance = app.requestSingleInstanceLock();
 if (!primaryInstance) app.exit(0);
@@ -1196,13 +1198,6 @@ async function takeCapture(displayId) {
   }
 }
 
-function screenSource(sources, display, all) {
-  const exact = sources.find(item => item.display_id === String(display.id));
-  if (exact || sources.some(item => item.display_id)) return exact;
-  if (sources.length === 1) return sources[0];
-  return sources.length === all.length ? sources[all.findIndex(item => item.id === display.id)] : undefined;
-}
-
 async function screenImage(display, limit = 1600) {
   if (automation) return automation.capture();
   const { width, height } = display.size;
@@ -1211,7 +1206,13 @@ async function screenImage(display, limit = 1600) {
     types: ['screen'],
     thumbnailSize: { width: Math.round(width * scale), height: Math.round(height * scale) },
   });
-  const image = screenSource(sources, display, screen.getAllDisplays())?.thumbnail;
+  const current = screen.getAllDisplays();
+  const selected = current.find(item => item.id === display.id);
+  if (!selected || JSON.stringify(selected.bounds) !== JSON.stringify(display.bounds) ||
+      selected.rotation !== display.rotation || selected.scaleFactor !== display.scaleFactor) {
+    throw new Error('The display changed. Choose a display and capture again.');
+  }
+  const image = screenSource(sources, display, current)?.thumbnail;
   if (!image || image.isEmpty()) throw new Error('Windows did not return an image for this display.');
   return image;
 }

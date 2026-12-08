@@ -3,6 +3,16 @@ const { evidenceTerms } = require('./answer-text.cjs');
 
 const regionLimit = 12;
 
+function screenSource(sources, display, displays) {
+  const exact = sources.find(source => source.display_id === String(display.id));
+  if (exact) return exact;
+  if (!displays.some(item => item.id === display.id) || sources.length !== displays.length) return undefined;
+  if (sources.length === 1) return sources[0];
+  const otherDisplayIds = displays.filter(item => item.id !== display.id).map(item => String(item.id));
+  if (!otherDisplayIds.every(id => sources.some(source => source.display_id === id))) return undefined;
+  return sources.find(source => !otherDisplayIds.includes(source.display_id));
+}
+
 function cropRegion(image, region) {
   const { x, y, width, height } = region || {};
   if (![x, y, width, height].every(Number.isFinite) ||
@@ -233,4 +243,4 @@ function citationPassages(view, excerpts, question, answer) {
   return related ? [...citations, related] : citations;
 }
 
-module.exports = { regionLimit, cropRegion, fingerprint, readLines, readingOrder, ocrImage, appendView, viewText, screenTitle, excerptBox, quoteLocation, relatedPassage, citationPassages, sharedReadingLine };
+module.exports = { regionLimit, screenSource, cropRegion, fingerprint, readLines, readingOrder, ocrImage, appendView, viewText, screenTitle, excerptBox, quoteLocation, relatedPassage, citationPassages, sharedReadingLine };

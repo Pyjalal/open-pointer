@@ -6,8 +6,21 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { createCanvas } = require('@napi-rs/canvas');
-const { appendView, viewText, excerptBox, readingOrder, screenTitle, quoteLocation, relatedPassage, citationPassages } = require('../src/screen-reader.cjs');
+const { screenSource, appendView, viewText, excerptBox, readingOrder, screenTitle, quoteLocation, relatedPassage, citationPassages } = require('../src/screen-reader.cjs');
 const { indexPaper } = require('../src/paper-index.cjs');
+
+test('screen capture handles missing IDs without substituting another monitor', () => {
+  const primary = { id: 11 };
+  const secondary = { id: 22 };
+  const source = { display_id: '' };
+  const other = { display_id: '22' };
+  assert.equal(screenSource([source], primary, [primary]), source);
+  assert.equal(screenSource([{ display_id: '0' }], primary, [primary]).display_id, '0');
+  assert.equal(screenSource([other, source], primary, [primary, secondary]), source);
+  assert.equal(screenSource([other, source], secondary, [primary, secondary]), other);
+  assert.equal(screenSource([source], secondary, [primary, secondary]), undefined);
+  assert.equal(screenSource([source, { display_id: '' }], primary, [primary, secondary]), undefined);
+});
 
 test('a relevant uncited line is offered separately from the model citation', () => {
   const line = (text, top) => ({ text, top, left: .1, right: .85, bottom: top + .03 });

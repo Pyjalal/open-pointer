@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { mkdtemp, readFile } = require('node:fs/promises');
+const { mkdtemp, readFile, rm } = require('node:fs/promises');
 const { createServer } = require('node:http');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -17,6 +17,42 @@ async function until(check, description) {
   }
   throw new Error('Timed out waiting for ' + description);
 }
+
+test('Windows screenshot preview works with a missing display ID', { skip: process.platform !== 'win32', timeout: 45000 }, async t => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'pipdesk-screenshot-'));
+  let app;
+  try {
+    app = await electron.launch({
+      executablePath: process.env.OPEN_POINTER_EXECUTABLE || require('electron'),
+      args: [...(process.env.OPEN_POINTER_EXECUTABLE ? [] : ['.']), '--user-data-dir=' + profile],
+      cwd: path.join(__dirname, '..'),
+    });
+    const page = await app.firstWindow();
+    assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), profile);
+    if (await app.evaluate(({ screen }) => screen.getAllDisplays().length) !== 1) {
+      t.skip('This missing-ID scenario requires one active Windows display.');
+      return;
+    }
+    async function previewScreenshot() {
+      await page.getByRole('button', { name: 'Attach screen', exact: true }).click();
+      await page.getByRole('button', { name: 'Preview screenshot', exact: true }).click();
+      await page.waitForFunction(() => document.getElementById('preview-image').naturalWidth > 0);
+      await page.getByRole('button', { name: 'Close screenshot preview', exact: true }).click();
+      await page.getByRole('button', { name: 'Remove screenshot', exact: true }).click();
+    }
+    await previewScreenshot();
+    await app.evaluate(({ desktopCapturer }) => {
+      const getSources = desktopCapturer.getSources.bind(desktopCapturer);
+      desktopCapturer.getSources = async options => (await getSources(options)).map(source => ({
+        ...source, display_id: '',
+      }));
+    });
+    await previewScreenshot();
+  } finally {
+    await app?.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
 
 test('Windows drawing tracking, GitHub review, screen consent and dictation', { timeout: 90000 }, async () => {
   const requests = [];
