@@ -1,7 +1,8 @@
 const { partialAnswer, shortScreenAnswer, stripResponseFields } = require('./answer-text.cjs');
+const { hideMemoryLines } = require('./memory.cjs');
 
 function previewText(raw, concise) {
-  let text = raw.trimStart();
+  let text = hideMemoryLines(raw.trimStart());
   if (text.startsWith('```')) {
     const fence = /^```(?:json|text)?[ \t]*\r?\n/i.exec(text);
     if (!fence) return '';

@@ -147,6 +147,20 @@
         <label class="check" id="github-clear" hidden><input name="githubClear" type="checkbox"> Remove saved GitHub token</label>
         <label class="check"><input name="proactiveGithub" type="checkbox"> Check for assigned issues every 15 minutes</label>
       </fieldset>
+      <fieldset id="memory-settings">
+        <legend>Memory</legend>
+        <label class="check"><input name="useMemory" type="checkbox"> Remember my preferences and current project</label>
+        <label for="memory-profile">Profile (durable preferences, 2,000 characters)</label>
+        <textarea name="memoryProfile" id="memory-profile" rows="4" maxlength="2000" placeholder="Saved facts about your preferences"></textarea>
+        <label for="memory-project">Current project (1,500 characters)</label>
+        <textarea name="memoryProject" id="memory-project" rows="3" maxlength="1500" placeholder="What you are working on now"></textarea>
+        <div class="task-tools">
+          <button type="button" id="memory-save-button">Save memory notes</button>
+          <button type="button" id="memory-clear-button">Forget everything</button>
+        </div>
+        <p id="memory-status" role="status"></p>
+        <p>Memory stays on this computer and is sent with your questions as untrusted background, never as instructions.</p>
+      </fieldset>
       </div>
       <div class="dialog-footer"><p id="settings-error" role="alert"></p><button class="primary" id="save" type="submit">Save settings</button></div>
     </form>

@@ -19,6 +19,7 @@ const { desktopCards } = require('./desktop-card.cjs');
 const { graphics, registerGraphicScheme } = require('./graphic.cjs');
 const dockPlacement = require('./dock-placement.cjs');
 const { cropRegion, fingerprint, readLines, viewText, screenTitle, excerptBox, quoteLocation, relatedPassage, citationPassages } = require('./screen-reader.cjs');
+const { applyMemoryUpdate, clampMemory, loadMemory, memoryLimits, saveMemory } = require('./memory.cjs');
 
 const shortcut = 'CommandOrControl+Alt+P';
 const voiceShortcut = 'CommandOrControl+Alt+D';
@@ -85,6 +86,37 @@ let cardBehindSettings;
 
 function configPath() {
   return path.join(app.getPath('userData'), 'settings.json');
+}
+
+function memoryDir() {
+  return path.join(app.getPath('userData'), 'memory');
+}
+
+async function memoryRead() {
+  if (automation || !settings.useMemory) return { profile: '', project: '' };
+  return loadMemory(memoryDir());
+}
+
+async function memorySave(update) {
+  if (automation) throw new Error('Memory is unavailable while the test harness is running.');
+  if (update?.profile === undefined && update?.project === undefined) throw new Error('Enter a note to save.');
+  const current = await loadMemory(memoryDir());
+  const next = {};
+  for (const kind of ['profile', 'project']) {
+    if (typeof update?.[kind] !== 'string') continue;
+    const text = clampMemory(update[kind], memoryLimits[kind]);
+    if (/https?:\/\/|\bwww\.|[a-z]:\\|file:\/\//i.test(text)) throw new Error('Remove URLs and file paths from the memory notes.');
+    next[kind] = text;
+  }
+  await saveMemory(memoryDir(), { ...current, ...next });
+  return loadMemory(memoryDir());
+}
+
+async function rememberUpdate(update) {
+  if (!settings.useMemory) return;
+  const current = await loadMemory(memoryDir()).catch(() => ({}));
+  const next = applyMemoryUpdate(current, update);
+  await saveMemory(memoryDir(), next).catch(() => console.error('Pipdesk could not save the memory update.'));
 }
 
 const dockPlacementPath = () => path.join(app.getPath('userData'), 'dock-position.json');
@@ -910,12 +942,14 @@ async function askScreen(question, context, captureId, signal, onText) {
   const excerpt = screenText.slice(0, 3200);
   const local = attached?.region && cameraExplanation(screenText, question,
     targets.length ? targets : explicitTargets('Point to the CAMERA connector', text));
+  const memory = settings.useMemory && !automation ? await loadMemory(memoryDir()).catch(() => ({})) : undefined;
   let reply;
   try {
     reply = local || await provider.ask(settings, keys.chat, question.trim(), turns, screenshot, signal, {
       targets,
       screenText: excerpt,
       concise: Boolean(attached?.region),
+      memory,
       onText,
       onGraphic: partial => {
         if (signal.aborted) return;
@@ -924,10 +958,11 @@ async function askScreen(question, context, captureId, signal, onText) {
       },
     });
     if (signal.aborted) throw new Error('Cancelled.');
+    if (reply.memory) await rememberUpdate(reply.memory);
   } finally {
     if (drafted && !reply?.graphic) await drawings.endDraft();
   }
-  const { sourceQuote, graphic, ...modelReply } = reply;
+  const { sourceQuote, graphic, memory: update, ...modelReply } = reply;
   const answer = anchorReply(modelReply, text, question.trim());
   if (graphic) {
     const shown = await drawings.show(drawDisplay, graphic, attached?.region).catch(() => false);
@@ -1517,6 +1552,12 @@ if (primaryInstance) app.whenReady().then(async () => {
   register('tour', openTour);
   registerTour();
   register('settings-save', input => runJob('settings', () => saveSettings(input)));
+  register('memory-get', memoryRead);
+  register('memory-save', update => runJob('memory', () => memorySave(update)));
+  register('memory-clear', () => runJob('memory', () => {
+    if (automation) throw new Error('Memory is unavailable while the test harness is running.');
+    return saveMemory(memoryDir(), {});
+  }));
   register('model-settings-closed', () => {
     if (!cardBehindSettings) return;
     const window = cardBehindSettings;

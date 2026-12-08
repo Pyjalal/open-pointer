@@ -97,7 +97,7 @@ function openSettings() {
     'whisperExecutable', 'whisperWeights', 'githubRepo', 'paperProvider']) {
     settingsForm.elements.namedItem(name).value = settings[name];
   }
-  for (const name of ['readAloud', 'floatingControls', 'startCompact', 'autoPoint', 'trackDrawing', 'showCompanion', 'proactiveGithub']) {
+  for (const name of ['readAloud', 'floatingControls', 'startCompact', 'autoPoint', 'trackDrawing', 'showCompanion', 'proactiveGithub', 'useMemory']) {
     settingsForm.elements.namedItem(name).checked = settings[name];
   }
   el('chat-clear').hidden = !settings.hasChatKey;
@@ -107,6 +107,10 @@ function openSettings() {
   el('settings-error').textContent = '';
   el('dock-position-status').hidden = true;
   settingsForm.elements.startCompact.disabled = !settingsForm.elements.floatingControls.checked;
+  loadMemoryNotes().catch(() => {});
+  const forget = el('memory-clear-button');
+  delete forget.dataset.confirming;
+  forget.textContent = 'Forget everything';
   resetConnectionCheck();
   showChatProviderSettings();
   showVoiceProviderSettings();
@@ -118,6 +122,58 @@ function resetConnectionCheck() {
   connectionCheck++;
   el('chat-check-status').textContent = '';
   el('chat-models').replaceChildren();
+}
+
+function memoryStatus(message) {
+  el('memory-status').textContent = message;
+}
+
+async function loadMemoryNotes() {
+  const memory = await api.memoryGet();
+  memoryStatus('');
+  settingsForm.elements.memoryProfile.value = memory.profile;
+  settingsForm.elements.memoryProject.value = memory.project;
+}
+
+async function saveMemoryNotes() {
+  const control = el('memory-save-button');
+  control.disabled = true;
+  memoryStatus('Saving…');
+  try {
+    const memory = await api.memorySave({
+      profile: settingsForm.elements.memoryProfile.value,
+      project: settingsForm.elements.memoryProject.value,
+    });
+    settingsForm.elements.memoryProfile.value = memory.profile;
+    settingsForm.elements.memoryProject.value = memory.project;
+    memoryStatus('Saved.');
+  } catch (error) {
+    memoryStatus(error.message);
+  } finally {
+    control.disabled = false;
+  }
+}
+
+async function clearMemoryNotes() {
+  const control = el('memory-clear-button');
+  if (control.dataset.confirming !== 'yes') {
+    control.dataset.confirming = 'yes';
+    control.textContent = 'Forget everything — confirm';
+    memoryStatus('Choose again to permanently clear both notes.');
+    return;
+  }
+  control.disabled = true;
+  try {
+    await api.memoryClear();
+    await loadMemoryNotes();
+    memoryStatus('Memory cleared.');
+  } catch (error) {
+    memoryStatus(error.message);
+  } finally {
+    delete control.dataset.confirming;
+    control.textContent = 'Forget everything';
+    control.disabled = false;
+  }
 }
 
 function showModelCatalogStatus() {
@@ -414,6 +470,8 @@ settingsForm.elements.chatModel.addEventListener('input', () => {
   if (el('chat-models').options.length) showModelCatalogStatus();
 });
 el('float-button').onclick = () => api.float().catch(onError);
+el('memory-save-button').onclick = () => saveMemoryNotes();
+el('memory-clear-button').onclick = () => clearMemoryNotes();
 settingsForm.elements.floatingControls.addEventListener('change', () => {
   settingsForm.elements.startCompact.disabled = !settingsForm.elements.floatingControls.checked;
 });
@@ -436,7 +494,7 @@ settingsDialog.addEventListener('cancel', event => { if (el('save').disabled) ev
 settingsForm.onsubmit = async event => {
   event.preventDefault();
   const data = new FormData(settingsForm);
-  const clear = ['chatClear', 'voiceClear', 'githubClear', 'paperClear', 'readAloud', 'floatingControls', 'startCompact', 'autoPoint', 'trackDrawing', 'showCompanion', 'proactiveGithub'];
+  const clear = ['chatClear', 'voiceClear', 'githubClear', 'paperClear', 'readAloud', 'floatingControls', 'startCompact', 'autoPoint', 'trackDrawing', 'showCompanion', 'proactiveGithub', 'useMemory'];
   el('save').disabled = true;
   el('close-settings').disabled = true;
   el('settings-error').textContent = '';

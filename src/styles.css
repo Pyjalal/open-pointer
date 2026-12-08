@@ -114,6 +114,7 @@ fieldset { display: grid; gap: 8px; margin: 0 0 12px; border: 1px solid #3c3944;
 legend { color: #ded3ee; font-weight: 650; padding: 0 4px; }
 fieldset label { display: grid; gap: 4px; font-size: 12px; }
 fieldset input:not([type=checkbox]) { border-radius: 5px; background: var(--base); color: var(--text); border: 1px solid #514b59; padding: 6px; }
+fieldset textarea { border-radius: 5px; background: var(--base); color: var(--text); border: 1px solid #514b59; padding: 6px; }
 fieldset p, .dialog-footer p { font-size: 11px; color: var(--muted); margin: 0; }
 fieldset .check { display: flex; align-items: center; }
 input[type=checkbox] { accent-color: var(--accent); }
