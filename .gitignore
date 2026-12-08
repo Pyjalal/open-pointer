@@ -5,3 +5,4 @@ test-results/
 .env.*
 !.env.example
 *.log
+REA-FINDINGS.md
