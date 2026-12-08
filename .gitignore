@@ -6,3 +6,4 @@ test-results/
 !.env.example
 *.log
 REA-FINDINGS.md
+promo/pipdesk-promo.mp4

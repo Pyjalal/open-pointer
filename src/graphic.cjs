@@ -204,7 +204,7 @@ function graphics({ automation, fullscreenOn, backgroundThrottling = true, onAsk
     window.on('closed', () => { if (current === window) clear(); });
     window.setAlwaysOnTop(true, overlay ? 'screen-saver' : 'floating');
     if (overlay) window.setIgnoreMouseEvents(true);
-    if (!automation) window.setContentProtection(true);
+    if (!automation && !process.env.PIPDESK_ALLOW_CAPTURE) window.setContentProtection(true);
     try {
       await window.loadFile(path.join(__dirname, 'graphic.html'), {
         query: { id, title: graphic.title, mode: graphic.mode, drafting: drafting ? '1' : '' },

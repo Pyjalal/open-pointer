@@ -1196,6 +1196,13 @@ async function takeCapture(displayId) {
   }
 }
 
+function screenSource(sources, display, all) {
+  const exact = sources.find(item => item.display_id === String(display.id));
+  if (exact || sources.some(item => item.display_id)) return exact;
+  if (sources.length === 1) return sources[0];
+  return sources.length === all.length ? sources[all.findIndex(item => item.id === display.id)] : undefined;
+}
+
 async function screenImage(display, limit = 1600) {
   if (automation) return automation.capture();
   const { width, height } = display.size;
@@ -1204,7 +1211,7 @@ async function screenImage(display, limit = 1600) {
     types: ['screen'],
     thumbnailSize: { width: Math.round(width * scale), height: Math.round(height * scale) },
   });
-  const image = sources.find(item => item.display_id === String(display.id))?.thumbnail;
+  const image = screenSource(sources, display, screen.getAllDisplays())?.thumbnail;
   if (!image || image.isEmpty()) throw new Error('Windows did not return an image for this display.');
   return image;
 }
@@ -1331,7 +1338,7 @@ async function showDrawing(display, point, attached, owner) {
   window.webContents.on('will-navigate', event => event.preventDefault());
   window.setIgnoreMouseEvents(true);
   window.setAlwaysOnTop(true, 'screen-saver');
-  if (!automation) window.setContentProtection(true);
+  if (!automation && !process.env.PIPDESK_ALLOW_CAPTURE) window.setContentProtection(true);
   try {
     await window.loadFile(path.join(__dirname, 'marker.html'), {
       query: { drawing: JSON.stringify({ point, origin, companion: settings.showCompanion }) },
