@@ -8,7 +8,7 @@
 
 **Proof of use (quote from Shirley):**
 
-> "We spent a lot of our days studying, and we read a lot of research papers for our Final Project."
+> "They spent a lot of their days studying, and they also read a lot of research papers for their Final Project."
 
 **Links**
 
