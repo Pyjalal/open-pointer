@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:">
+  <title>Pipdesk desktop explanation</title>
+  <link rel="stylesheet" href="visual-guides.css">
+  <link rel="stylesheet" href="desktop-card.css">
+  <script defer src="visual-guides.js"></script>
+  <script defer src="microphone.js"></script>
+  <script defer src="local-speech.js"></script>
+  <script defer src="card-preview.js"></script>
+  <script defer src="desktop-card.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <span id="card-kind">Pipdesk</span>
+      <h1 id="card-title"></h1>
+    </div>
+    <button id="card-close" type="button" aria-label="Close desktop explanation">×</button>
+  </header>
+  <main>
+    <section id="card-guide" aria-label="On-screen steps" hidden>
+      <div aria-live="polite">
+        <p id="card-guide-position"></p>
+        <h2 id="card-guide-title"></h2>
+        <p id="card-guide-hint"></p>
+      </div>
+      <div id="card-guide-controls">
+        <button id="card-guide-back" type="button">Back</button>
+        <button id="card-guide-show" type="button">Show step</button>
+        <button id="card-guide-next" type="button">Next step</button>
+      </div>
+      <details id="card-guide-disclosure">
+        <summary id="card-guide-overview">All steps</summary>
+        <ol id="card-guide-list"></ol>
+      </details>
+      <p id="card-guide-status" role="status" hidden></p>
+      <button id="card-reselect" type="button" hidden>Select area and retry</button>
+    </section>
+    <div id="card-summary" aria-live="polite"></div>
+    <button id="card-expand-answer" type="button" aria-controls="card-summary" aria-expanded="false" hidden>Show full answer</button>
+    <figure id="card-citation" hidden>
+      <figcaption id="card-source-caption"></figcaption>
+      <select id="card-source-picker" aria-label="Evidence from the selected passage" hidden></select>
+      <blockquote id="card-source-quote" aria-labelledby="card-source-caption"></blockquote>
+    </figure>
+    <div id="card-camera" hidden></div>
+    <div id="card-suggestions" role="group" aria-label="Suggested follow-up questions" hidden></div>
+    <form id="card-follow-form" hidden>
+      <label for="card-question">Ask a question</label>
+      <div>
+        <textarea id="card-question" rows="2" maxlength="500" required></textarea>
+        <button type="submit">Send</button>
+      </div>
+    </form>
+    <p id="card-status" role="status" hidden></p>
+  </main>
+  <section id="card-preview" aria-label="Captured area" hidden>
+    <div id="card-preview-bar">
+      <button id="card-preview-back" type="button">Back to answer</button>
+      <span id="card-preview-scale" role="status">Fit</span>
+      <button id="card-preview-out" type="button" aria-label="Zoom out">−</button>
+      <button id="card-preview-in" type="button" aria-label="Zoom in">+</button>
+      <button id="card-preview-fit" type="button">Fit</button>
+    </div>
+    <div id="card-preview-viewport" tabindex="0" aria-label="Saved screen crop. Scroll or drag to pan.">
+      <div id="card-preview-image">
+        <img id="card-preview-frame" alt="Saved screen selection" draggable="false">
+        <div id="card-preview-mark" aria-hidden="true" hidden></div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <button id="card-read-aloud" type="button" aria-pressed="false" hidden>Read aloud</button>
+    <button id="card-select" type="button" hidden>Select area</button>
+    <button id="card-dictate" type="button" aria-pressed="false" hidden>Dictate</button>
+    <button id="card-discard-voice" type="button" hidden>Discard recording</button>
+    <button id="card-source" type="button" hidden>Highlight source</button>
+    <button id="card-preview-open" type="button" hidden>Zoom source</button>
+    <button id="card-paper" type="button" hidden>Open in Papers</button>
+    <button id="card-reading-guide" type="button" aria-controls="card-citation" aria-expanded="false" hidden>Reading guide</button>
+    <button id="card-brief" type="button" hidden>Back to brief</button>
+    <button id="card-more-views" type="button" hidden>Capture more views</button>
+    <button id="card-details" type="button" hidden>Open conversation</button>
+    <button id="card-stop" type="button" hidden>Stop</button>
+    <button id="card-retry" type="button" hidden>Retry selection</button>
+    <button id="card-setup" type="button" hidden>Model settings</button>
+    <button id="card-follow" type="button" aria-controls="card-follow-form" aria-expanded="false" hidden>Ask a follow-up</button>
+  </footer>
+</body>
+</html>

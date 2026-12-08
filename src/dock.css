@@ -1,14 +1,25 @@
 :root { color-scheme: dark; font: 600 13px "Segoe UI", sans-serif; }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 4px; user-select: none; overflow: hidden; }
-nav { height: 47px; display: grid; grid-template-columns: 39px 1fr 1fr 1fr 1.2fr 36px 33px; align-items: center; gap: 4px; padding: 4px; border: 1px solid #55505e; border-radius: 15px; background: #1c1a21; box-shadow: 0 2px 5px #0009; }
+body { height: 100vh; margin: 0; user-select: none; overflow: hidden; }
+#dock-strip { position: absolute; bottom: 0; left: 50%; z-index: 1; width: min(72px, 100vw); height: 16px; padding: 0; transform: translateX(-50%); border: 0; border-radius: 0; background: #1c1a21; }
+#dock-strip::after { content: ""; width: 49px; max-width: 80%; height: 6px; border-radius: 8px; background: #4b4654; }
+#dock-strip[data-activity=idle]:is(:hover, :focus-visible)::after { background: #c8f779; }
+#dock-strip[data-activity=listening]::after { width: 9px; height: 9px; background: #ff888e; }
+#dock-strip[data-activity=thinking]::after { width: 5px; height: 5px; color: #c8f779; background: currentColor; box-shadow: -8px 0, 8px 0; }
+#dock-strip[data-activity=transcribing]::after {
+  width: 16px; height: 8px; border-radius: 0;
+  background: repeating-linear-gradient(90deg, #d6b4ff 0 3px, transparent 3px 6px);
+}
+nav { height: 48px; margin: 0 3px; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid #55505e; border-radius: 12px; background: #1c1a21; overflow-x: auto; scrollbar-width: none; }
+nav button { flex: 1 0 auto; padding-inline: 6px; min-width: 0; }
+.grip, [data-action=point], [data-action=next] { flex: 0 0 32px; }
 .grip { display: grid; height: 100%; place-items: center; app-region: drag; cursor: grab; }
 [hidden] { display: none !important; }
 .grip-fallback { display: grid; place-items: center; width: 27px; height: 27px; background: #c8f779; border-radius: 8px; }
 .grip-fallback::before { content: ""; width: 15px; height: 15px; background: #253313; clip-path: polygon(12% 3%, 97% 68%, 60% 70%, 48% 99%, 32% 82%); }
 button { display: grid; place-items: center; height: 32px; border: 1px solid #3e3947; border-radius: 8px; background: #2b2633; color: #f5efff; font: inherit; cursor: pointer; }
 button:hover:not(:disabled) { background: #40344f; border-color: #746286; }
-button:focus-visible { outline: 2px solid #c8f779; outline-offset: 1px; }
+button:focus-visible, button.keyboard-focus { outline: 2px solid #c8f779; outline-offset: 1px; }
 button:disabled { cursor: default; opacity: .38; }
 [data-action=tasks] { display: flex; justify-content: center; gap: 4px; }
 #task-count { color: #c8f779; font-size: 11px; }

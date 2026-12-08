@@ -1,19 +1,28 @@
 {
   "name": "open-pointer",
-  "productName": "Open Pointer",
+  "productName": "Pipdesk",
   "version": "0.2.0",
   "description": "An open-source Windows assistant for questions about your screen",
   "license": "MIT",
   "main": "src/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/*.test.cjs",
-    "check": "node --check src/main.cjs && node --check src/preload.cjs && node --check src/dock-preload.cjs && node --check src/marker-preload.cjs && node --check src/tour-preload.cjs && node --check src/provider.cjs && node --check src/tracking.cjs && node --check src/github.cjs && node --check src/renderer.js && node --check src/tasks.js && node --check src/dock.js && node --check src/marker.js && node --check src/tour.js",
-    "package": "electron-packager . Open-Pointer --platform=win32 --arch=x64 --out=dist --overwrite --ignore=^/dist"
+    "cli": "node tools/open-pointer-cli.cjs",
+    "test": "node --test test/automation.test.cjs test/paper.test.cjs test/screen-reader.test.cjs test/screen-text.test.cjs test/tracking.test.cjs test/visual-guides.test.cjs test/graphic.test.cjs",
+    "test:desktop": "node --test test/desktop.test.cjs",
+    "test:models:desktop": "node --test test/local-models.cjs",
+    "check": "node --check tools/open-pointer-cli.cjs && node --check src/automation.cjs && node --check src/main.cjs && node --check src/preload.cjs && node --check src/dock-preload.cjs && node --check src/marker-preload.cjs && node --check src/tour-preload.cjs && node --check src/provider.cjs && node --check src/tracking.cjs && node --check src/screen-text.cjs && node --check src/github.cjs && node --check src/renderer.js && node --check src/tasks.js && node --check src/dock.js && node --check src/marker.js && node --check src/tour.js && node --check src/paper-index.cjs && node --check src/paper-pdf.cjs && node --check src/paper-ai.cjs && node --check src/paper.js && node --check src/screen-reader.cjs && node --check src/screen-selection.cjs && node --check src/screen-select-preload.cjs && node --check src/screen-select.js && node --check src/visual-guides.js && node --check src/cli-model.cjs && node --check src/chat-stream.cjs && node --check src/graphic.cjs && node --check src/graphic.js && node --check src/graphic-preload.cjs",
+    "package": "electron-packager . Pipdesk --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/(dist|test|test-results|tools)(/|$)\" --extra-resource=src/screen-text.ps1 --extra-resource=src/fullscreen-watch.ps1 --icon=assets/pipdesk.ico"
   },
   "devDependencies": {
+    "@electron/asar": "4.3.4",
     "@electron/packager": "20.3.1",
+    "@napi-rs/canvas": "1.2.1",
     "electron": "45.6.1",
     "playwright": "1.65.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "three": "0.180.0"
   }
 }

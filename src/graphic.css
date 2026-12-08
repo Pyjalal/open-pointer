@@ -1,0 +1,24 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+body { display: flex; flex-direction: column; font: 13px/1.3 "Segoe UI", system-ui, sans-serif; color: #f3f0fa; }
+body.panel { background: #1c1825; border: 1px solid #4a3f66; border-radius: 12px; box-sizing: border-box; }
+header {
+  flex: 0 0 34px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px;
+  background: #261f35; border-bottom: 1px solid #3a3052; border-radius: 11px 11px 0 0;
+  -webkit-app-region: drag; user-select: none;
+}
+body.overlay header { display: none; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #b89cff; }
+h1 { flex: 0 1 auto; margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.close {
+  -webkit-app-region: no-drag; width: 26px; height: 24px; border: 0; border-radius: 6px;
+  background: transparent; color: #cfc6e6; font-size: 12px; cursor: pointer;
+}
+.close:hover, .close:focus-visible { background: #4a3f66; color: #fff; outline: none; }
+.status { flex: 1; color: #b89cff; font-size: 12px; white-space: nowrap; }
+body.drafting .dot { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { body.drafting .dot { animation: none; } }
+main { flex: 1; min-height: 0; position: relative; }
+iframe.pending { position: absolute; inset: 0; visibility: hidden; }
+iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; border-radius: 0 0 11px 11px; }
+body.overlay iframe { border-radius: 0; }

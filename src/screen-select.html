@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>Pipdesk screen reader</title>
+  <link rel="stylesheet" href="screen-select.css">
+  <script defer src="screen-select.js"></script>
+</head>
+<body>
+  <main id="selection-area" aria-label="Drag to select the paper or article">
+    <div id="selection-rect" hidden></div>
+    <div class="instruction">
+      <strong id="selection-heading">Drag around the paper or article</strong>
+      <span>Choose just the area you want Pipdesk to read.</span>
+      <button id="selection-cancel" type="button">Cancel <kbd>Esc</kbd></button>
+    </div>
+  </main>
+  <section id="selection-toolbar" aria-label="Screen reader controls" hidden>
+    <header><strong>Read from screen</strong><button id="region-cancel" aria-label="Cancel screen reading" type="button">×</button></header>
+    <p id="region-status" role="status"></p>
+    <div>
+      <button id="region-add" type="button">Capture this view</button>
+      <button id="region-done" type="button">Read captured views</button>
+      <button id="region-follow" type="button" aria-pressed="false" hidden>Capture as I scroll</button>
+    </div>
+    <form id="region-explain" hidden>
+      <label for="region-question">Ask about this selection</label>
+      <input id="region-question" type="text" maxlength="500" placeholder="Explain this and point to the key part">
+      <button id="region-send" type="submit" disabled>Explain</button>
+    </form>
+  </section>
+</body>
+</html>

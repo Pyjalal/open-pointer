@@ -4,12 +4,13 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .target { position: absolute; }
 .ring { position: absolute; width: 34px; height: 34px; border: 3px solid #c8f779; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px #191d14, 0 0 24px #c8f779; }
 .ring::after { content: ""; position: absolute; inset: -3px; border: 2px solid #c8f779; border-radius: 50%; animation: pulse 1.1s ease-out 3; opacity: 0; }
+.ring.label-frame, .ring.label-frame::after { border-radius: 8px; }
 [data-shape=highlight] .ring { width: 82px; height: 38px; border-radius: 8px; background: #c8f74436; }
 [data-shape=highlight] .ring::after { display: none; }
 [data-shape=highlight] .label { top: 25px; left: 0; }
 [data-shape=highlight].left .label { left: auto; right: 0; }
 [data-shape=highlight].above .label { top: auto; bottom: 25px; }
-[data-shape=arrow] .ring, [data-shape=line] .ring { display: none; }
+[data-area=true] .ring, [data-shape=arrow] .ring, [data-shape=line] .ring { display: none; }
 @keyframes pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(1.9); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ring::after { animation: none; } }
 .label { position: absolute; left: 29px; top: -15px; width: max-content; max-width: min(260px, 42vw); overflow-wrap: anywhere; background: #252033; color: #fcf7ff; padding: 7px 11px; border: 1px solid #c6f47d; border-radius: 9px; box-shadow: 0 3px 12px #14101980; }

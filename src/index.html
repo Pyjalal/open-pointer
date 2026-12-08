@@ -4,14 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
-  <title>Open Pointer</title>
+  <title>Pipdesk</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="visual-guides.css">
+  <script defer src="microphone.js"></script>
+  <script defer src="local-speech.js"></script>
   <script defer src="renderer.js"></script>
   <script defer src="tasks.js"></script>
+  <script defer src="visual-guides.js"></script>
+  <script defer src="paper.js"></script>
 </head>
 <body>
   <aside class="rail" aria-label="Workspace">
-    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i></span><strong>Open Pointer</strong></div>
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i></span><strong>Pipdesk</strong></div>
     <button class="new-chat" id="new-chat" type="button"><span aria-hidden="true">＋</span> New conversation</button>
     <div class="rail-context">
       <span class="section-label">SCREEN CONTEXT</span>
@@ -23,15 +28,20 @@
     <div class="rail-bottom">
       <button type="button" id="float-button"><span aria-hidden="true">▱</span> Float controls</button>
       <button type="button" id="tasks-button"><span aria-hidden="true">◇</span> Tasks <span id="tasks-count" hidden></span></button>
+      <button type="button" id="papers-button"><span aria-hidden="true">▤</span> Papers</button>
       <button type="button" id="settings-button"><span aria-hidden="true">⚙</span> Settings</button>
       <div class="hotkey" id="hotkey"><span>Open panel</span><kbd>Ctrl Alt P</kbd></div>
       <div class="hotkey" id="voice-hotkey"><span>Start / finish dictation</span><kbd>Ctrl Alt D</kbd></div>
+      <div class="hotkey" id="toolbar-hotkey"><span>Focus floating controls</span><kbd>Ctrl Shift F6</kbd></div>
+      <div class="hotkey" id="read-hotkey"><span>Read a passage</span><kbd>Ctrl Shift F8</kbd></div>
+      <div class="hotkey" id="quick-ask-hotkey"><span>Ask beside your work</span><kbd>Ctrl Shift F7</kbd></div>
+      <div class="hotkey" id="explain-hotkey"><span>Explain an area</span><kbd>Ctrl Shift F9</kbd></div>
     </div>
   </aside>
   <main>
     <header class="topbar">
       <strong>Assistant</strong>
-      <div class="provider"><span class="status-dot"></span><span id="provider-name">Local model</span></div>
+      <button class="provider" id="provider-settings" type="button" aria-label="Model settings"><span class="status-dot"></span><span id="provider-name">Local model</span></button>
     </header>
     <div class="viewport" id="viewport">
       <div class="thread">
@@ -50,7 +60,7 @@
       </div>
     </div>
     <div class="dock">
-      <div id="feedback" class="feedback" role="status" hidden></div>
+      <div id="feedback" class="feedback" hidden><span id="feedback-text" role="status"></span><button id="feedback-setup" type="button" hidden>Model settings</button></div>
       <form class="composer" id="composer">
         <div class="attachment" id="attachment" hidden>
           <button type="button" id="preview" aria-label="Preview screenshot"><img id="thumbnail" alt=""><span>Screenshot attached <small id="display-name"></small></span></button>
@@ -73,30 +83,62 @@
   <dialog id="settings">
     <form id="settings-form" class="dialog-form">
       <header><h2>Settings</h2><button type="button" class="icon-button" id="close-settings" aria-label="Close settings">×</button></header>
+      <div class="settings-scroll">
+      <fieldset>
+        <legend>Chat and vision</legend>
+        <label>Provider <select name="chatProvider"><option value="api">OpenAI-compatible API</option><option value="codex">Codex CLI</option><option value="claude">Claude Code</option></select></label>
+        <div id="chat-cli-settings" hidden>
+          <label>CLI model <input name="cliModel" maxlength="150" placeholder="CLI default"></label>
+          <p id="chat-cli-help"></p>
+        </div>
+        <div id="chat-api-settings">
+        <label>API base URL <input name="chatUrl" type="url" required placeholder="http://127.0.0.1:11434/v1"></label>
+        <label>Model <input name="chatModel" list="chat-models" required maxlength="150"></label>
+        <datalist id="chat-models"></datalist>
+        <label>API key <input name="chatKey" type="password" autocomplete="off" maxlength="4000"></label>
+        <label class="check" id="chat-clear" hidden><input name="chatClear" type="checkbox"> Remove saved chat key</label>
+        <p>Use a vision-capable model for screenshots. A local Ollama model can run without a key.</p>
+        </div>
+        <div class="task-tools"><button type="button" id="check-chat">Check chat connection</button></div>
+        <p id="chat-check-status" role="status"></p>
+      </fieldset>
       <fieldset>
         <legend>Desktop</legend>
         <label class="check"><input name="floatingControls" type="checkbox"> Show floating controls when the panel is in the background</label>
+        <label class="check"><input name="startCompact" type="checkbox"> Start with the floating strip</label>
+        <button type="button" id="reset-dock-position">Reset strip position</button>
+        <p id="dock-position-status" role="status" hidden></p>
         <label class="check"><input name="autoPoint" type="checkbox"> Automatically show suggested locations on screen</label>
         <label class="check"><input name="trackDrawing" type="checkbox"> Keep drawings aligned as the screen moves</label>
         <label class="check"><input name="showCompanion" type="checkbox"> Show Pip, the desktop companion</label>
         <p>Showing a location moves the panel out of the way. Tracking frames stay on your computer.</p>
       </fieldset>
       <fieldset>
-        <legend>Chat and vision</legend>
-        <label>API base URL <input name="chatUrl" type="url" required placeholder="http://127.0.0.1:11434/v1"></label>
-        <label>Model <input name="chatModel" required maxlength="150"></label>
-        <label>API key <input name="chatKey" type="password" autocomplete="off" maxlength="4000"></label>
-        <label class="check" id="chat-clear" hidden><input name="chatClear" type="checkbox"> Remove saved chat key</label>
-        <p>Use a vision-capable model for screenshots. A local Ollama model can run without a key.</p>
-      </fieldset>
-      <fieldset>
         <legend>Voice</legend>
+        <label>Dictation <select name="voiceProvider"><option value="api">Transcription API</option><option value="whisper">Local Whisper CLI</option></select></label>
+        <div id="voice-local-settings" hidden>
+          <label>Whisper executable <input name="whisperExecutable" placeholder="Full path to whisper-cli.exe"></label>
+          <label>Whisper model file <input name="whisperWeights" placeholder="Full path to a ggml model file"></label>
+          <p>Whisper transcribes on this computer. Your edited text goes to the selected chat provider when you send.</p>
+        </div>
+        <div id="voice-api-settings">
         <label>Transcription API base URL <input name="voiceUrl" type="url" placeholder="Optional"></label>
         <label>Transcription model <input name="voiceModel" maxlength="150"></label>
         <label>Transcription API key <input name="voiceKey" type="password" autocomplete="off" maxlength="4000"></label>
         <label class="check" id="voice-clear" hidden><input name="voiceClear" type="checkbox"> Remove saved transcription key</label>
+        <p>Dictation sends audio to the configured transcription service.</p>
+        </div>
         <label class="check"><input name="readAloud" type="checkbox"> Read new answers aloud</label>
-        <p>Dictation sends audio to the configured transcription service and puts the result in your draft.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Paper analysis</legend>
+        <label>Model source <select name="paperProvider">
+          <option value="chat">Use current chat model</option>
+          <option value="openai">OpenAI Responses API</option>
+        </select></label>
+        <label>OpenAI API key <input name="paperKey" type="password" autocomplete="off" maxlength="4000"></label>
+        <label class="check" id="paper-clear" hidden><input name="paperClear" type="checkbox"> Remove saved paper-analysis key</label>
+        <p>Use your current local or hosted chat model, or configure OpenAI separately.</p>
       </fieldset>
       <fieldset>
         <legend>GitHub</legend>
@@ -105,8 +147,78 @@
         <label class="check" id="github-clear" hidden><input name="githubClear" type="checkbox"> Remove saved GitHub token</label>
         <label class="check"><input name="proactiveGithub" type="checkbox"> Check for assigned issues every 15 minutes</label>
       </fieldset>
+      </div>
       <div class="dialog-footer"><p id="settings-error" role="alert"></p><button class="primary" id="save" type="submit">Save settings</button></div>
     </form>
+  </dialog>
+  <dialog id="papers" aria-labelledby="papers-title">
+    <header class="paper-header">
+      <div><h2 id="papers-title">Papers</h2><p id="paper-meta">Open a searchable PDF or paste the text.</p></div>
+      <button type="button" class="icon-button" id="close-papers" aria-label="Close papers">×</button>
+    </header>
+    <div class="paper-actions paper-screen-actions">
+      <button class="primary" id="paper-open-screen" type="button">Read from screen</button>
+      <button id="paper-start-guide" type="button" hidden>Guide me through the paper</button>
+      <button id="paper-visual-guide" type="button" hidden>Open 3D camera walkthrough</button>
+    </div>
+    <details id="paper-import" open>
+    <summary>Open a PDF or paste text</summary>
+      <div class="paper-inputs">
+        <label>PDF on this computer <input id="paper-file" type="file" accept=".pdf,application/pdf"></label>
+        <form id="paper-text-form">
+          <label>Title <input id="paper-title" maxlength="200" placeholder="Optional"></label>
+          <label>Paper text <textarea id="paper-text" maxlength="250000" rows="3" required></textarea></label>
+          <button class="primary" id="paper-open-text" type="submit">Read text</button>
+        </form>
+      </div>
+    </details>
+    <p id="paper-status" role="status" aria-live="polite"></p>
+    <div class="paper-layout" id="paper-layout" hidden>
+      <section aria-labelledby="paper-brief-title" class="paper-card">
+        <header><h3 id="paper-brief-title">At a glance</h3><span>Three-pass reading guide</span></header>
+        <div id="paper-brief"></div>
+      </section>
+      <section aria-labelledby="paper-chat-title" class="paper-card paper-chat">
+        <header><h3 id="paper-chat-title">Ask about this paper</h3><button type="button" id="paper-settings" hidden>Set up OpenAI</button></header>
+        <p id="paper-privacy">Each request sends up to six relevant excerpts.</p>
+        <div class="paper-actions">
+          <button type="button" id="paper-summarize">Summarize</button>
+          <button type="button" id="paper-critique">Critique the evidence</button>
+        </div>
+        <div id="paper-conversation" role="log" aria-live="polite"></div>
+        <form id="paper-question-form">
+          <label for="paper-question">Question about the paper</label>
+          <textarea id="paper-question" rows="2" maxlength="1200" placeholder="What evidence supports the main claim?"></textarea>
+          <div class="paper-actions">
+            <button class="primary" id="paper-send" type="submit">Ask</button>
+            <button id="paper-stop" type="button" hidden>Stop</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <section id="paper-evidence" class="paper-card" aria-labelledby="paper-evidence-title" hidden>
+      <header><h3 id="paper-evidence-title">Paper excerpt</h3><button type="button" id="close-paper-evidence">Close excerpt</button></header>
+      <p id="paper-citation-label"></p>
+      <blockquote id="paper-citation-text"></blockquote>
+      <nav id="paper-guide-controls" class="paper-actions" aria-label="Reading guide" hidden>
+        <button id="paper-guide-previous" type="button">Previous passage</button>
+        <span id="paper-guide-step" role="status"></span>
+        <button id="paper-guide-next" type="button">Next passage</button>
+      </nav>
+      <div id="paper-screen-evidence" hidden>
+        <div class="paper-actions">
+          <button id="paper-zoom" type="button" aria-pressed="false">Zoom to passage</button>
+          <button id="paper-highlight" type="button">Highlight on screen</button>
+        </div>
+        <p id="paper-highlight-status" role="status" hidden></p>
+        <div id="paper-view-viewport">
+          <div id="paper-view-picture">
+            <img id="paper-view-image" alt="Selected area from this screen capture">
+            <div id="paper-view-box" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </dialog>
   <dialog id="screen-preview" aria-labelledby="preview-title">
     <header><h2 id="preview-title">Screenshot preview</h2><form method="dialog"><button class="icon-button" aria-label="Close screenshot preview">×</button></form></header>

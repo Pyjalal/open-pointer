@@ -71,6 +71,12 @@ function shiftedPoint(anchor, match) {
     point.fromX += dx;
     point.fromY += dy;
   }
+  if (point.box) {
+    point.box = { ...point.box, x: point.box.x + dx, y: point.box.y + dy };
+  }
+  if (point.labelBox) {
+    point.labelBox = { ...point.labelBox, x: point.labelBox.x + dx, y: point.labelBox.y + dy };
+  }
   return point;
 }
 

@@ -13,7 +13,7 @@ async function request(path, token, body, signal) {
     Accept: 'application/vnd.github+json',
     Authorization: 'Bearer ' + token,
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'Open-Pointer',
+    'User-Agent': 'Pipdesk',
   };
   if (body) headers['Content-Type'] = 'application/json';
   let response;

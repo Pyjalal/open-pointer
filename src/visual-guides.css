@@ -1,0 +1,169 @@
+#visual-guide {
+  box-sizing: border-box;
+  width: min(850px, calc(100% - 36px));
+  padding: 20px;
+}
+
+#visual-guide header {
+  margin-bottom: 16px;
+}
+
+#visual-guide header p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+.visual-guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 19px;
+  align-items: start;
+}
+
+.visual-guide-stage {
+  background: #151b1f;
+  border: 1px solid #3b4743;
+  border-radius: 12px;
+}
+
+.visual-guide-canvas {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: clamp(220px, 47vh, 400px);
+  border-radius: 11px 11px 0 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.visual-guide-canvas:active {
+  cursor: grabbing;
+}
+
+.visual-guide-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.visual-guide-tools,
+.visual-guide-controls,
+.visual-guide-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.visual-guide-tools,
+.visual-guide-navigation {
+  justify-content: space-between;
+}
+
+.visual-guide-tools {
+  border-top: 1px solid #3b4743;
+  padding: 8px;
+}
+
+.visual-guide-tools small {
+  color: var(--muted);
+  padding-left: 4px;
+}
+
+#visual-guide .visual-guide-layout button {
+  min-height: 30px;
+  border-radius: 6px;
+  border: 1px solid #4e524e;
+  background: #303730;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+#visual-guide .visual-guide-layout button:hover:not(:disabled) {
+  background: #414d3b;
+}
+
+#visual-guide .visual-guide-layout button[aria-current="step"],
+#visual-guide #visual-guide-next:not(:disabled) {
+  background: #c7ec95;
+  border-color: #c7ec95;
+  color: #1a2215;
+  font-weight: 700;
+}
+
+#visual-guide .visual-guide-layout button[aria-current="step"]:hover,
+#visual-guide #visual-guide-next:not(:disabled):hover {
+  background: #dcf8b7;
+}
+
+.visual-guide-steps {
+  list-style: none;
+  display: flex;
+  gap: 7px;
+  padding: 0;
+  margin: 0 0 13px;
+}
+
+#visual-guide .visual-guide-steps button {
+  min-width: 30px;
+}
+
+.visual-guide-detail {
+  min-width: 0;
+}
+
+.visual-guide-description {
+  min-height: 130px;
+}
+
+.visual-guide-description h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.visual-guide-description p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+  color: #dadad4;
+}
+
+.visual-guide-description code {
+  font-size: 12px;
+  background: #191d19;
+  border-radius: 4px;
+  color: #c7ec95;
+  overflow-wrap: anywhere;
+  padding: 2px 5px;
+}
+
+.visual-guide-navigation {
+  margin: 13px 0 10px;
+}
+
+#visual-guide #visual-guide-source {
+  background: transparent;
+  border-color: transparent;
+  color: #c7ec95;
+  padding-left: 0;
+}
+
+.visual-guide-source-url {
+  font-size: 12px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .visual-guide-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .visual-guide-description {
+    min-height: 0;
+  }
+
+  .visual-guide-canvas {
+    height: clamp(190px, 36vh, 275px);
+  }
+}
